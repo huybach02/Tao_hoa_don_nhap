@@ -4,36 +4,188 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tạo Hóa Đơn Nháp AMIS từ Phiếu Xuất Kho</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ccf4dc'/%3E%3Ccircle cx='18' cy='19' r='8.5' fill='%23333942'/%3E%3Ccircle cx='46' cy='19' r='8.5' fill='%23333942'/%3E%3Cellipse cx='32' cy='36' rx='21' ry='18.5' fill='%23ffffff' stroke='%23333942' stroke-width='2.2'/%3E%3Cellipse cx='23.5' cy='34.5' rx='5.2' ry='6.4' transform='rotate(-16 23.5 34.5)' fill='%23333942'/%3E%3Cellipse cx='40.5' cy='34.5' rx='5.2' ry='6.4' transform='rotate(16 40.5 34.5)' fill='%23333942'/%3E%3Ccircle cx='24.6' cy='33' r='2' fill='%23ffffff'/%3E%3Ccircle cx='39.4' cy='33' r='2' fill='%23ffffff'/%3E%3Cellipse cx='17.5' cy='41.5' rx='3.6' ry='2.1' fill='%23f9a8c9' opacity='0.85'/%3E%3Cellipse cx='46.5' cy='41.5' rx='3.6' ry='2.1' fill='%23f9a8c9' opacity='0.85'/%3E%3Cellipse cx='32' cy='40' rx='3.2' ry='2.2' fill='%23333942'/%3E%3Cpath d='M28.2 43.8c1.1 1.6 2.7 1.6 3.8 0 1.1 1.6 2.7 1.6 3.8 0' fill='none' stroke='%23333942' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <!-- UMD libraries: work cleanly on both file:// and https:// without module/worker CORS issues -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
-    :root {
-      --bg: #f4f6f9;
+    /* Cool Pastel Themes (Default: Bạc Hà / Mint) */
+    :root,
+    [data-theme="mint"] {
+      --bg: #f2faf6;
+      --bg-grad: radial-gradient(circle at 12% 0%, #e3f7ec 0%, #f4fbf8 52%, #edf8f4 100%);
       --surface: #ffffff;
-      --surface-muted: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --success: #059669;
-      --success-soft: #ecfdf5;
-      --success-border: #a7f3d0;
-      --warning: #d97706;
-      --warning-soft: #fffbeb;
-      --warning-border: #fde68a;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
-      --radius: 12px;
+      --surface-muted: #f5fbf8;
+      --border: #d7ece1;
+      --border-strong: #b8decb;
+      --text: #1f352e;
+      --text-muted: #5a776d;
+      --primary: #2e9676;
+      --primary-hover: #247c61;
+      --primary-soft: #e7f7ef;
+      --primary-border: #b3e3cc;
+      --primary-ring: rgba(46, 150, 118, 0.16);
+      --dropzone-from: #f8fdfa;
+      --dropzone-to: #e7f7ef;
+      --dropzone-hover: #d8f2e5;
+      --dropzone-border: #9ad8bb;
+      --table-head: #eff8f3;
+      --table-hover: #f5fbf8;
+      --table-foot: #e7f5ee;
+      --export-bg: rgba(33, 72, 62, 0.93);
+      --export-accent: #9ef0cf;
+      --export-ctrl-bg: rgba(255, 255, 255, 0.12);
+      --export-input-bg: #1c4238;
+      --export-input-border: #4d8676;
+      --overlay-bg: rgba(46, 150, 118, 0.13);
+      --success: #248a68;
+      --success-hover: #1c7054;
+      --success-soft: #e9f9f1;
+      --success-border: #aee5cc;
+      --warning: #b87414;
+      --warning-soft: #fef9ec;
+      --warning-border: #f5dfa6;
+      --danger: #c94a53;
+      --danger-soft: #fdf2f3;
+      --danger-border: #f5c6ca;
+      --radius: 13px;
       --radius-sm: 8px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow: 0 2px 6px rgba(31, 53, 46, 0.045), 0 1px 2px rgba(31, 53, 46, 0.03);
+      --shadow-md: 0 6px 18px rgba(31, 53, 46, 0.08);
+    }
+
+    [data-theme="sky"] {
+      --bg: #f2f8fd;
+      --bg-grad: radial-gradient(circle at 12% 0%, #e1f0fc 0%, #f4f9fe 52%, #edf5fc 100%);
+      --surface: #ffffff;
+      --surface-muted: #f5fafe;
+      --border: #d7e7f5;
+      --border-strong: #b8d4ec;
+      --text: #1e3147;
+      --text-muted: #5c748f;
+      --primary: #3d84bf;
+      --primary-hover: #2f6ea3;
+      --primary-soft: #e9f4fd;
+      --primary-border: #b8daf5;
+      --primary-ring: rgba(61, 132, 191, 0.16);
+      --dropzone-from: #f7fbff;
+      --dropzone-to: #e9f4fd;
+      --dropzone-hover: #dcecfc;
+      --dropzone-border: #9ec7ea;
+      --table-head: #eef6fd;
+      --table-hover: #f5fafe;
+      --table-foot: #e6f1fb;
+      --export-bg: rgba(34, 62, 92, 0.93);
+      --export-accent: #a8daff;
+      --export-ctrl-bg: rgba(255, 255, 255, 0.12);
+      --export-input-bg: #1d3957;
+      --export-input-border: #527ba3;
+      --overlay-bg: rgba(61, 132, 191, 0.13);
+      --success: #2b8c74;
+      --success-hover: #21725e;
+      --success-soft: #eaf8f4;
+      --success-border: #b1e2d5;
+    }
+
+    [data-theme="aqua"] {
+      --bg: #f0f9fa;
+      --bg-grad: radial-gradient(circle at 12% 0%, #dff4f6 0%, #f3fbfc 52%, #eaf7f8 100%);
+      --surface: #ffffff;
+      --surface-muted: #f4fbfc;
+      --border: #cfe8ec;
+      --border-strong: #add8df;
+      --text: #1b363c;
+      --text-muted: #567980;
+      --primary: #27909c;
+      --primary-hover: #1e7680;
+      --primary-soft: #e5f6f8;
+      --primary-border: #aee0e6;
+      --primary-ring: rgba(39, 144, 156, 0.16);
+      --dropzone-from: #f6fcfd;
+      --dropzone-to: #e6f6f8;
+      --dropzone-hover: #d6eff3;
+      --dropzone-border: #90cfd8;
+      --table-head: #edf8fa;
+      --table-hover: #f4fbfc;
+      --table-foot: #e3f4f6;
+      --export-bg: rgba(27, 68, 77, 0.93);
+      --export-accent: #9be8f0;
+      --export-ctrl-bg: rgba(255, 255, 255, 0.12);
+      --export-input-bg: #173f48;
+      --export-input-border: #4b8792;
+      --overlay-bg: rgba(39, 144, 156, 0.13);
+      --success: #248a72;
+      --success-hover: #1c705c;
+      --success-soft: #e8f8f4;
+      --success-border: #ace2d5;
+    }
+
+    [data-theme="lavender"] {
+      --bg: #f5f4fc;
+      --bg-grad: radial-gradient(circle at 12% 0%, #ebe9fb 0%, #f7f6fd 52%, #f1f0fb 100%);
+      --surface: #ffffff;
+      --surface-muted: #f8f7fe;
+      --border: #dfddf5;
+      --border-strong: #c8c4eb;
+      --text: #292647;
+      --text-muted: #69668c;
+      --primary: #6c65bd;
+      --primary-hover: #564fa6;
+      --primary-soft: #efedfb;
+      --primary-border: #cbc6f2;
+      --primary-ring: rgba(108, 101, 189, 0.16);
+      --dropzone-from: #faf9ff;
+      --dropzone-to: #efedfb;
+      --dropzone-hover: #e4e1f8;
+      --dropzone-border: #b7b0e8;
+      --table-head: #f2f0fc;
+      --table-hover: #f8f7fe;
+      --table-foot: #eae7fa;
+      --export-bg: rgba(51, 47, 89, 0.93);
+      --export-accent: #ccc5ff;
+      --export-ctrl-bg: rgba(255, 255, 255, 0.12);
+      --export-input-bg: #2b2752;
+      --export-input-border: #6f6aa8;
+      --overlay-bg: rgba(108, 101, 189, 0.13);
+      --success: #2f8f79;
+      --success-hover: #247563;
+      --success-soft: #eaf8f5;
+      --success-border: #b3e3d7;
+    }
+
+    [data-theme="slate"] {
+      --bg: #f3f6f9;
+      --bg-grad: radial-gradient(circle at 12% 0%, #e6edf4 0%, #f5f8fb 52%, #eef3f8 100%);
+      --surface: #ffffff;
+      --surface-muted: #f6f9fc;
+      --border: #dae3ec;
+      --border-strong: #c0cedc;
+      --text: #243444;
+      --text-muted: #627588;
+      --primary: #507294;
+      --primary-hover: #3e5c7a;
+      --primary-soft: #ecf2f8;
+      --primary-border: #c4d5e6;
+      --primary-ring: rgba(80, 114, 148, 0.16);
+      --dropzone-from: #f8fafc;
+      --dropzone-to: #edf3f8;
+      --dropzone-hover: #e2ebf4;
+      --dropzone-border: #a9bfd5;
+      --table-head: #eff4f9;
+      --table-hover: #f6f9fc;
+      --table-foot: #e7eef5;
+      --export-bg: rgba(41, 58, 76, 0.93);
+      --export-accent: #b8d7f5;
+      --export-ctrl-bg: rgba(255, 255, 255, 0.12);
+      --export-input-bg: #203245;
+      --export-input-border: #5c7794;
+      --overlay-bg: rgba(80, 114, 148, 0.13);
+      --success: #2d8a74;
+      --success-hover: #23705d;
+      --success-soft: #eaf7f4;
+      --success-border: #b3e1d6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,24 +193,29 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
       padding-bottom: 64px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     /* Header */
     .topbar {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 30;
+      transition: border-color 0.25s ease;
     }
     .topbar-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -71,17 +228,22 @@
       gap: 12px;
     }
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #1e40af);
-      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #dcfce7 0%, #bcefd3 100%);
+      border: 1.5px solid #9de2be;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 16px;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(46, 150, 118, 0.16);
+      overflow: hidden;
+    }
+    .brand-icon svg {
+      width: 38px;
+      height: 38px;
+      display: block;
     }
     .brand h1 {
       font-size: 17px;
@@ -99,6 +261,46 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
+    /* Pastel Theme Switcher */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .theme-switcher-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      padding: 0;
+      position: relative;
+    }
+    .theme-dot:hover {
+      transform: scale(1.16);
+    }
+    .theme-dot.active {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .theme-dot[data-set-theme="mint"]     { background: linear-gradient(135deg, #c9f5df, #87dbb4); }
+    .theme-dot[data-set-theme="sky"]      { background: linear-gradient(135deg, #cde8fd, #8ec5f3); }
+    .theme-dot[data-set-theme="aqua"]     { background: linear-gradient(135deg, #c5eff4, #7fd1db); }
+    .theme-dot[data-set-theme="lavender"] { background: linear-gradient(135deg, #ddd8fa, #b2a8f0); }
+    .theme-dot[data-set-theme="slate"]    { background: linear-gradient(135deg, #d7e2ec, #a1b8ce); }
 
     /* Container */
     .container {
@@ -149,8 +351,8 @@
     .badge-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
     .badge-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
     .badge-danger  { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
-    .badge-info    { background: var(--primary-soft); color: var(--primary); border: 1px solid #bfdbfe; }
-    .badge-muted   { background: #f1f5f9; color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-info    { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-muted   { background: var(--surface-muted); color: var(--text-muted); border: 1px solid var(--border); }
 
     /* Buttons */
     .btn {
@@ -178,25 +380,25 @@
     }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success {
-      background: var(--success);
+      background: var(--primary);
       color: #fff;
       padding: 10px 20px;
       font-size: 14px;
     }
-    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-success:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-outline {
       background: var(--surface);
       color: var(--text);
       border-color: var(--border-strong);
     }
-    .btn-outline:hover:not(:disabled) { background: var(--surface-muted); border-color: #94a3b8; }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary-border); }
     .btn-ghost {
       background: transparent;
       color: var(--text-muted);
       padding: 5px 9px;
       font-size: 12.5px;
     }
-    .btn-ghost:hover:not(:disabled) { background: #f1f5f9; color: var(--text); }
+    .btn-ghost:hover:not(:disabled) { background: var(--primary-soft); color: var(--text); }
     .btn-warning-soft {
       background: var(--warning-soft);
       color: #b45309;
@@ -207,14 +409,93 @@
     .btn-warning-soft:hover:not(:disabled) { background: #fef3c7; }
     .btn-sm { padding: 5px 10px; font-size: 12.5px; }
 
-    /* Fixed 3-Excel grid */
+    /* Fixed 2-Excel grid */
     .fixed-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 14px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 760px) {
       .fixed-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Two-column workspace for Customer Text Info + PDF Dropzone */
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .work-grid > .card {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .work-grid > .card > .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 960px) {
+      .work-grid { grid-template-columns: 1fr; }
+    }
+
+    .cust-textarea {
+      width: 100%;
+      min-height: 118px;
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.65;
+      resize: vertical;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .cust-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+    .cust-textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+    .cust-parsed-preview {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .cust-parsed-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .cust-parsed-key {
+      color: var(--text-muted);
+      font-weight: 600;
+      min-width: 112px;
+      flex-shrink: 0;
+    }
+    .cust-parsed-val {
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .cust-parsed-val.empty {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-style: italic;
     }
 
     .drop-slot {
@@ -235,7 +516,7 @@
     }
     .drop-slot.drag-over {
       border-color: var(--primary);
-      background: #dbeafe;
+      background: var(--dropzone-hover);
       transform: scale(1.01);
     }
     .drop-slot.loaded {
@@ -285,9 +566,9 @@
 
     /* Main PDF dropzone */
     .pdf-dropzone {
-      border: 2px dashed #93c5fd;
+      border: 2px dashed var(--dropzone-border);
       border-radius: var(--radius);
-      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      background: linear-gradient(180deg, var(--dropzone-from) 0%, var(--dropzone-to) 100%);
       padding: 28px 24px;
       text-align: center;
       cursor: pointer;
@@ -295,8 +576,8 @@
     }
     .pdf-dropzone:hover, .pdf-dropzone.drag-over {
       border-color: var(--primary);
-      background: #dbeafe;
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      background: var(--dropzone-hover);
+      box-shadow: 0 0 0 4px var(--primary-ring);
     }
     .pdf-dropzone-icon {
       width: 48px;
@@ -304,7 +585,7 @@
       margin: 0 auto 10px;
       border-radius: 12px;
       background: #ffffff;
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary-border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -366,7 +647,7 @@
     }
     .alert-warning { background: var(--warning-soft); border: 1px solid var(--warning-border); color: #92400e; }
     .alert-danger  { background: var(--danger-soft); border: 1px solid var(--danger-border); color: #991b1b; }
-    .alert-info    { background: var(--primary-soft); border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-info    { background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--primary-hover); }
 
     /* Invoice metadata form grid */
     .inv-meta-grid {
@@ -405,7 +686,7 @@
     .field input:focus, .field select:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px var(--primary-ring);
     }
     .field-sub {
       font-size: 11.5px;
@@ -425,8 +706,8 @@
       font-size: 13px;
     }
     th {
-      background: #f8fafc;
-      color: #334155;
+      background: var(--table-head);
+      color: var(--text);
       font-weight: 700;
       font-size: 12px;
       text-align: left;
@@ -441,11 +722,11 @@
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
-    tbody tr:hover { background: #f8fafc; }
-    tbody tr.row-warn { background: #fffbeb; }
-    tbody tr.row-warn:hover { background: #fef3c7; }
+    tbody tr:hover { background: var(--table-hover); }
+    tbody tr.row-warn { background: #fef9ec; }
+    tbody tr.row-warn:hover { background: #fdf1d3; }
     tfoot td {
-      background: #f1f5f9;
+      background: var(--table-foot);
       font-weight: 700;
       border-top: 2px solid var(--border-strong);
       border-bottom: none;
@@ -463,7 +744,7 @@
       background: transparent;
     }
     .tbl-input:hover { border-color: var(--border-strong); background: #fff; }
-    .tbl-input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+    .tbl-input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 2px var(--primary-ring); }
     .tbl-input.num { text-align: right; font-variant-numeric: tabular-nums; }
     .tbl-input.sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; min-width: 118px; }
     .tbl-select {
@@ -495,8 +776,8 @@
       position: sticky;
       bottom: 16px;
       z-index: 25;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
+      background: var(--export-bg);
+      backdrop-filter: blur(10px);
       color: #fff;
       border-radius: var(--radius);
       padding: 14px 20px;
@@ -505,8 +786,9 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
       margin-top: 20px;
+      transition: background-color 0.25s ease;
     }
     .export-stats {
       display: flex;
@@ -522,23 +804,26 @@
       display: block;
       font-variant-numeric: tabular-nums;
     }
+    .export-stat-val.accent {
+      color: var(--export-accent);
+    }
     .export-stat-lbl {
       font-size: 11.5px;
-      color: #94a3b8;
+      color: rgba(255, 255, 255, 0.72);
     }
     .date-control {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255,255,255,0.08);
+      background: var(--export-ctrl-bg);
       padding: 6px 10px;
       border-radius: 8px;
       font-size: 12.5px;
     }
     .date-control select, .date-control input {
-      background: #1e293b;
+      background: var(--export-input-bg);
       color: #fff;
-      border: 1px solid #475569;
+      border: 1px solid var(--export-input-border);
       border-radius: 6px;
       padding: 4px 8px;
       font-size: 12.5px;
@@ -600,7 +885,7 @@
     }
     .cust-item:hover {
       background: var(--primary-soft);
-      border-color: #bfdbfe;
+      border-color: var(--primary-border);
     }
     .cust-item-top {
       display: flex;
@@ -624,7 +909,7 @@
     .global-drop-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(37, 99, 235, 0.14);
+      background: var(--overlay-bg);
       backdrop-filter: blur(2px);
       z-index: 90;
       display: none;
@@ -639,7 +924,7 @@
       border-radius: 18px;
       padding: 36px 48px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 20px 50px var(--primary-ring);
     }
     .global-drop-box h3 { font-size: 18px; color: var(--primary); margin-bottom: 6px; }
     .global-drop-box p { font-size: 13.5px; color: var(--text-muted); }
@@ -682,7 +967,7 @@
 <div class="global-drop-overlay" id="globalOverlay">
   <div class="global-drop-box">
     <h3>Thả file vào đây</h3>
-    <p>Hỗ trợ thả cùng lúc cả 3 file Excel cố định và 1 hoặc nhiều file PDF Phiếu xuất kho</p>
+    <p>Hỗ trợ thả cùng lúc 2 file Excel cố định (thuế suất, mẫu AMIS) và 1 hoặc nhiều file PDF Phiếu xuất kho</p>
   </div>
 </div>
 
@@ -691,15 +976,46 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-icon">AM</div>
+      <div class="brand-icon" aria-label="Logo Gấu Trúc">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+          <!-- Cute Panda Ears -->
+          <circle cx="17" cy="18.5" r="8.5" fill="#333942"/>
+          <circle cx="17.5" cy="19" r="3.8" fill="#4b5461"/>
+          <circle cx="47" cy="18.5" r="8.5" fill="#333942"/>
+          <circle cx="46.5" cy="19" r="3.8" fill="#4b5461"/>
+          <!-- Chubby Round Panda Head -->
+          <ellipse cx="32" cy="36.5" rx="21.5" ry="19" fill="#ffffff" stroke="#333942" stroke-width="2.2"/>
+          <!-- Cute Tilted Eye Patches -->
+          <ellipse cx="23.2" cy="35" rx="5.6" ry="6.7" transform="rotate(-17 23.2 35)" fill="#333942"/>
+          <ellipse cx="40.8" cy="35" rx="5.6" ry="6.7" transform="rotate(17 40.8 35)" fill="#333942"/>
+          <!-- Sparkly Eyes -->
+          <circle cx="24.5" cy="33.4" r="2.2" fill="#ffffff"/>
+          <circle cx="22.1" cy="36.4" r="0.95" fill="#ffffff"/>
+          <circle cx="39.5" cy="33.4" r="2.2" fill="#ffffff"/>
+          <circle cx="41.9" cy="36.4" r="0.95" fill="#ffffff"/>
+          <!-- Rosy Pastel Cheeks -->
+          <ellipse cx="16.8" cy="42" rx="3.8" ry="2.2" fill="#f9a8c9" opacity="0.82"/>
+          <ellipse cx="47.2" cy="42" rx="3.8" ry="2.2" fill="#f9a8c9" opacity="0.82"/>
+          <!-- Little Nose & Happy Smile -->
+          <ellipse cx="32" cy="40.2" rx="3.3" ry="2.2" fill="#333942"/>
+          <path d="M32 42.3v1.6M27.8 44.3c1.2 1.8 3 1.8 4.2 0 1.2 1.8 3 1.8 4.2 0" fill="none" stroke="#333942" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div>
         <h1>Tạo Hóa Đơn Nháp MISA AMIS</h1>
         <p>Tự động trích xuất Phiếu xuất kho bán hàng (PDF) &rarr; file Excel mẫu upload AMIS</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <span id="fixedSummaryBadge" class="badge badge-muted">0/3 file cố định</span>
-      <button type="button" class="btn btn-outline btn-sm" id="btnToggleFixed">Thu gọn file cố định</button>
+      <div class="theme-switcher" role="group" aria-label="Chọn giao diện pastel">
+        <span class="theme-switcher-lbl">Theme:</span>
+        <button type="button" class="theme-dot active" data-set-theme="mint" title="Bạc Hà (Mint Pastel)"></button>
+        <button type="button" class="theme-dot" data-set-theme="sky" title="Xanh Biển Nhạt (Sky Mist)"></button>
+        <button type="button" class="theme-dot" data-set-theme="aqua" title="Ngọc Lam (Ice Aqua)"></button>
+        <button type="button" class="theme-dot" data-set-theme="lavender" title="Oải Hương Lạnh (Cool Lavender)"></button>
+        <button type="button" class="theme-dot" data-set-theme="slate" title="Sương Khói (Nordic Mist)"></button>
+      </div>
+      <span id="fixedSummaryBadge" class="badge badge-muted">0/2 file cố định</span>
     </div>
   </div>
 </header>
@@ -709,35 +1025,21 @@
     <span>Không tải được thư viện xử lý PDF/Excel từ CDN. Vui lòng kiểm tra kết nối Internet và tải lại trang.</span>
   </div>
 
-  <!-- SECTION 1: 3 FIXED EXCEL FILES -->
+  <!-- SECTION 1: 2 FIXED EXCEL FILES -->
   <section class="card" id="fixedSection">
     <div class="card-header">
       <div class="card-title">
-        <span>1. Ba file Excel cố định</span>
+        <span>1. Hai file Excel cố định</span>
         <span class="badge badge-info">Tự động lưu trên trình duyệt</span>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
-        <span style="font-size:12px; color:var(--text-muted);">Mẹo: Có thể kéo thả cả 4 file cùng lúc vào bất kỳ đâu trên trang</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btnClearFixed" title="Xóa bộ nhớ 3 file cố định">Xóa đã lưu</button>
+        <span style="font-size:12px; color:var(--text-muted);">Mẹo: Có thể kéo thả các file Excel &amp; PDF cùng lúc vào bất kỳ đâu trên trang</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearFixed" title="Xóa bộ nhớ 2 file cố định">Xóa đã lưu</button>
       </div>
     </div>
     <div class="card-body">
       <div class="fixed-grid">
-        <!-- Slot 1: Customers -->
-        <div class="drop-slot" id="slotCustomers" data-role="customers">
-          <input type="file" id="inputCustomers" accept=".xlsx,.xls" />
-          <div class="slot-top">
-            <span class="slot-label">Danh sách khách hàng</span>
-            <span class="badge badge-muted" id="badgeCustomers">Chưa có</span>
-          </div>
-          <div class="slot-hint">File <code>Danh_sach_khach_hang.xlsx</code> để tra Mã KH, Tên KH, Địa chỉ</div>
-          <div class="slot-meta hidden" id="metaCustomers">
-            <span class="slot-filename" id="nameCustomers"></span>
-            <span>Đổi file</span>
-          </div>
-        </div>
-
-        <!-- Slot 2: Tax rates -->
+        <!-- Slot 1: Tax rates -->
         <div class="drop-slot" id="slotTax" data-role="taxRates">
           <input type="file" id="inputTax" accept=".xlsx,.xls" />
           <div class="slot-top">
@@ -751,7 +1053,7 @@
           </div>
         </div>
 
-        <!-- Slot 3: AMIS template -->
+        <!-- Slot 2: AMIS template -->
         <div class="drop-slot" id="slotTemplate" data-role="template">
           <input type="file" id="inputTemplate" accept=".xlsx" />
           <div class="slot-top">
@@ -768,33 +1070,68 @@
     </div>
   </section>
 
-  <!-- SECTION 2: DYNAMIC PDF UPLOAD -->
-  <section class="card">
-    <div class="card-header">
-      <div class="card-title">
-        <span>2. Phiếu xuất kho bán hàng (PDF)</span>
-        <span class="badge badge-muted" id="badgePdfCount">0 phiếu</span>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn btn-outline btn-sm hidden" id="btnClearPdfs">Xóa tất cả PDF</button>
-      </div>
-    </div>
-    <div class="card-body">
-      <div class="pdf-dropzone" id="pdfDropzone">
-        <input type="file" id="inputPdf" accept=".pdf,application/pdf" multiple />
-        <div class="pdf-dropzone-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
+  <!-- SECTION 2 & 3: CUSTOMER INFO TEXT INPUT + PDF UPLOAD -->
+  <div class="work-grid">
+    <!-- Customer Info Text Input -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>2. Thông tin khách hàng</span>
+          <span class="badge badge-muted" id="badgeCustInfo">Chưa nhập</span>
         </div>
-        <h2>Kéo thả file PDF Phiếu xuất kho vào đây</h2>
-        <p>Hoặc nhấp để chọn file <code>KT-xxxxxxxxxx.pdf</code> &bull; Có thể chọn 1 hoặc nhiều phiếu cùng lúc để gộp chung file AMIS</p>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="btnClearCustInfo">Xóa nhanh</button>
       </div>
-      <div class="pdf-pills" id="pdfPills"></div>
-    </div>
-  </section>
+      <div class="card-body">
+        <textarea
+          id="customerInfoInput"
+          class="cust-textarea"
+          placeholder="Nhập hoặc dán theo mẫu:&#10;Mã số thuế: 1801472574&#10;Tên khách hàng: CÔNG TY TNHH THIẾT BỊ CÔNG NGHỆ AN PHÁT MINH&#10;Địa chỉ: E11 Đường số 56, KDC 586, Phường Hưng Phú, Thành phố Cần Thơ, Việt Nam"
+        ></textarea>
+        <div class="cust-parsed-preview" id="custParsedPreview">
+          <div class="cust-parsed-row">
+            <span class="cust-parsed-key">Mã KH (*) (Cột O):</span>
+            <span class="cust-parsed-val empty" id="previewCustCode">Chưa có</span>
+          </div>
+          <div class="cust-parsed-row">
+            <span class="cust-parsed-key">Tên KH (Cột P):</span>
+            <span class="cust-parsed-val empty" id="previewCustName">Chưa có</span>
+          </div>
+          <div class="cust-parsed-row">
+            <span class="cust-parsed-key">Địa chỉ (Cột R):</span>
+            <span class="cust-parsed-val empty" id="previewCustAddr">Chưa có</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic PDF Upload -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>3. Phiếu xuất kho bán hàng (PDF)</span>
+          <span class="badge badge-muted" id="badgePdfCount">0 phiếu</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm hidden" id="btnClearPdfs">Xóa tất cả PDF</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="pdf-dropzone" id="pdfDropzone" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <input type="file" id="inputPdf" accept=".pdf,application/pdf" multiple />
+          <div class="pdf-dropzone-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h2>Kéo thả file PDF Phiếu xuất kho vào đây</h2>
+          <p>Hoặc nhấp để chọn file <code>KT-xxxxxxxxxx.pdf</code> &bull; Hỗ trợ chọn 1 hoặc nhiều phiếu cùng lúc</p>
+        </div>
+        <div class="pdf-pills" id="pdfPills"></div>
+      </div>
+    </section>
+  </div>
 
   <!-- SECTION 3: INVOICES PREVIEW -->
   <div id="invoicesContainer"></div>
@@ -816,7 +1153,7 @@
       </div>
       <div>
         <span class="export-stat-lbl">Tổng TT sau thuế</span>
-        <span class="export-stat-val" id="statAfterTax" style="color:#6ee7b7;">0</span>
+        <span class="export-stat-val accent" id="statAfterTax">0</span>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -840,20 +1177,6 @@
   </div>
 </main>
 
-<!-- CUSTOMER SEARCH MODAL -->
-<div class="modal-backdrop" id="custModal">
-  <div class="modal">
-    <div class="modal-head">
-      <strong style="font-size:15px;">Chọn khách hàng từ Danh sách khách hàng</strong>
-      <button type="button" class="btn btn-ghost" id="btnCloseModal">&times; Đóng</button>
-    </div>
-    <div class="modal-search">
-      <input type="text" id="custSearchInput" placeholder="Tìm theo Mã KH, Tên khách hàng hoặc Địa chỉ..." autocomplete="off" />
-    </div>
-    <div class="modal-list" id="custModalList"></div>
-  </div>
-</div>
-
 <script>
 (() => {
   'use strict';
@@ -874,12 +1197,10 @@
   }
 
   const state = {
-    customers: null,   // { name, count, rows: [{ code, name, address, taxId, normName, looseName }] }
+    customerInfo: { raw: '', code: '', name: '', address: '' },
     taxRates: null,    // { name, count, map: { [SKU_UPPER]: string|number } }
     template: null,    // { name, buffer: ArrayBuffer, colCount: number }
-    invoices: [],      // [{ id, fileName, orderNo, pdfCustomerName, pdfAddress, pdfTotal, customerCode, customerName, customerAddress, matchStatus, matchCandidates, items: [...] }]
-    activeModalInvId: null,
-    fixedCollapsed: false,
+    invoices: [],      // [{ id, fileName, orderNo, pdfCustomerName, pdfAddress, pdfTotal, customerCode, customerName, customerAddress, items: [...] }]
   };
 
   // =========================================================================
@@ -1046,51 +1367,47 @@
   }
 
   // =========================================================================
-  // 3. EXCEL READERS (Customers, Tax Rates, AMIS Template Detection)
+  // 3. EXCEL READERS (Tax Rates, AMIS Template) & CUSTOMER TEXT PARSER
   // =========================================================================
-  function parseCustomersWorkbook(wb, fileName) {
-    const sheet = wb.Sheets[wb.SheetNames[0]];
-    const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+  function parseCustomerText(rawText) {
+    const raw = String(rawText || '');
+    const result = { raw, code: '', name: '', address: '' };
+    const lines = raw.split(/\r?\n/);
+    let lastField = null;
 
-    // Locate header row containing "Mã khách hàng" and "Tên khách hàng"
-    let headerIdx = -1;
-    let colCode = 1, colName = 2, colAddr = 3, colTax = 4;
-    for (let i = 0; i < Math.min(aoa.length, 10); i++) {
-      const row = aoa[i].map(c => normText(c));
-      const idxCode = row.findIndex(c => c.includes('mã khách hàng') || c === 'mã kh');
-      const idxName = row.findIndex(c => c.includes('tên khách hàng') || c === 'tên kh');
-      if (idxCode !== -1 && idxName !== -1) {
-        headerIdx = i;
-        colCode = idxCode;
-        colName = idxName;
-        const idxAddr = row.findIndex(c => c.includes('địa chỉ'));
-        const idxTax = row.findIndex(c => c.includes('mã số thuế') || c.includes('mst'));
-        colAddr = idxAddr !== -1 ? idxAddr : 3;
-        colTax = idxTax !== -1 ? idxTax : 4;
-        break;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      const colonIdx = trimmed.indexOf(':');
+      if (colonIdx !== -1) {
+        const key = removeDiacritics(trimmed.slice(0, colonIdx)).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        const val = trimmed.slice(colonIdx + 1).trim();
+
+        if (/^(ma so thue|mst|ma khach hang|ma kh)$/.test(key) || key.includes('ma so thue') || key.includes('ma khach hang')) {
+          result.code = val;
+          lastField = 'code';
+          continue;
+        }
+        if (/^(ten khach hang|ten kh|khach hang|ten don vi|ten cong ty)$/.test(key) || key.includes('ten khach hang')) {
+          result.name = val;
+          lastField = 'name';
+          continue;
+        }
+        if (/^(dia chi|dc)$/.test(key) || key.includes('dia chi')) {
+          result.address = val;
+          lastField = 'address';
+          continue;
+        }
+      }
+
+      // Continuation line (e.g., multi-line address or company name)
+      if (lastField) {
+        result[lastField] = (result[lastField] ? result[lastField] + ' ' : '') + trimmed;
       }
     }
-    if (headerIdx === -1) headerIdx = 1;
 
-    const rows = [];
-    for (let i = headerIdx + 1; i < aoa.length; i++) {
-      const r = aoa[i];
-      const code = String(r[colCode] ?? '').trim();
-      const name = String(r[colName] ?? '').trim();
-      if (!code && !name) continue;
-      const address = String(r[colAddr] ?? '').trim();
-      const taxId = String(r[colTax] ?? '').trim();
-      rows.push({
-        code,
-        name,
-        address,
-        taxId,
-        normName: normText(name),
-        looseName: looseName(name),
-        searchBlob: removeDiacritics(`${code} ${name} ${address}`).toLowerCase(),
-      });
-    }
-    return { name: fileName, count: rows.length, rows };
+    return result;
   }
 
   function parseTaxWorkbook(wb, fileName) {
@@ -1143,110 +1460,17 @@
     const flat = preview.flat().map(c => normText(c)).join(' | ');
     if (flat.includes('hình thức bán hàng') && flat.includes('tt sau thuế')) return 'template';
     if (flat.includes('thuế suất') && (flat.includes('mã hàng') || flat.includes('sku'))) return 'taxRates';
-    if (flat.includes('mã khách hàng') && flat.includes('tên khách hàng')) return 'customers';
 
     // Filename fallback
     const fn = removeDiacritics(fileName).toLowerCase();
     if (fn.includes('amis') || fn.includes('mau')) return 'template';
     if (fn.includes('thue')) return 'taxRates';
-    if (fn.includes('khach')) return 'customers';
     return null;
   }
 
   // =========================================================================
-  // 4. CUSTOMER MATCHING ENGINE
+  // 4. TAX RATE LOOKUP
   // =========================================================================
-  function tokenOverlapScore(a, b) {
-    const setA = new Set(looseName(a).split(' ').filter(Boolean));
-    const setB = new Set(looseName(b).split(' ').filter(Boolean));
-    if (!setA.size || !setB.size) return 0;
-    let common = 0;
-    for (const t of setA) if (setB.has(t)) common++;
-    return (2 * common) / (setA.size + setB.size);
-  }
-
-  function matchCustomer(pdfName, pdfAddress) {
-    const fallback = {
-      customerCode: '',
-      customerName: pdfName || '',
-      customerAddress: pdfAddress || '',
-      matchStatus: 'no_list',
-      matchCandidates: [],
-    };
-    if (!state.customers || !state.customers.rows.length) return fallback;
-    if (!pdfName) {
-      return { ...fallback, matchStatus: 'not_found' };
-    }
-
-    const rows = state.customers.rows;
-    const tNorm = normText(pdfName);
-    const tLoose = looseName(pdfName);
-
-    // 1. Exact case-insensitive match
-    let exacts = rows.filter(c => c.normName === tNorm);
-    if (exacts.length === 1) {
-      const m = exacts[0];
-      return {
-        customerCode: m.code,
-        customerName: m.name,
-        customerAddress: m.address || pdfAddress,
-        matchStatus: 'exact',
-        matchCandidates: [m],
-      };
-    }
-    if (exacts.length > 1) {
-      exacts.sort((a, b) => tokenOverlapScore(b.address, pdfAddress) - tokenOverlapScore(a.address, pdfAddress));
-      const m = exacts[0];
-      return {
-        customerCode: m.code,
-        customerName: m.name,
-        customerAddress: m.address || pdfAddress,
-        matchStatus: 'multiple',
-        matchCandidates: exacts,
-      };
-    }
-
-    // 2. Loose match (diacritics/punctuation/abbreviation normalized)
-    let looses = rows.filter(c => c.looseName === tLoose);
-    if (looses.length >= 1) {
-      looses.sort((a, b) => tokenOverlapScore(b.address, pdfAddress) - tokenOverlapScore(a.address, pdfAddress));
-      const m = looses[0];
-      return {
-        customerCode: m.code,
-        customerName: m.name,
-        customerAddress: m.address || pdfAddress,
-        matchStatus: looses.length > 1 ? 'multiple' : 'exact',
-        matchCandidates: looses,
-      };
-    }
-
-    // 3. Fuzzy similarity
-    const scored = [];
-    for (const c of rows) {
-      const score = tokenOverlapScore(c.looseName, tLoose);
-      if (score >= 0.68) scored.push({ c, score });
-    }
-    scored.sort((a, b) => b.score - a.score);
-    if (scored.length > 0 && scored[0].score >= 0.78) {
-      const m = scored[0].c;
-      return {
-        customerCode: m.code,
-        customerName: m.name,
-        customerAddress: m.address || pdfAddress,
-        matchStatus: 'fuzzy',
-        matchCandidates: scored.slice(0, 6).map(x => x.c),
-      };
-    }
-
-    return {
-      customerCode: '',
-      customerName: pdfName,
-      customerAddress: pdfAddress,
-      matchStatus: 'not_found',
-      matchCandidates: scored.slice(0, 6).map(x => x.c),
-    };
-  }
-
   function lookupTaxRate(sku) {
     if (!state.taxRates || !state.taxRates.map) return { taxRate: '', missing: false, noList: true };
     const key = String(sku || '').trim().toUpperCase();
@@ -1490,7 +1714,7 @@
       }
     }
 
-    const custMatch = matchCustomer(pdfCustomerName, pdfAddress);
+    const ci = state.customerInfo;
 
     return {
       id: `inv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1499,11 +1723,9 @@
       pdfCustomerName,
       pdfAddress,
       pdfTotal,
-      customerCode: custMatch.customerCode,
-      customerName: custMatch.customerName,
-      customerAddress: custMatch.customerAddress,
-      matchStatus: custMatch.matchStatus,
-      matchCandidates: custMatch.matchCandidates,
+      customerCode: ci.code || '',
+      customerName: ci.name || pdfCustomerName || '',
+      customerAddress: ci.address || pdfAddress || '',
       items: rawItems,
     };
   }
@@ -1960,13 +2182,7 @@
             continue;
           }
 
-          if (role === 'customers') {
-            const parsed = parseCustomersWorkbook(wb, file.name);
-            state.customers = parsed;
-            await idbSet('customers', parsed);
-            reapplyCustomerLookups();
-            showToast(`Đã nạp ${parsed.count.toLocaleString('vi-VN')} khách hàng từ "${file.name}"`, 'success');
-          } else if (role === 'taxRates') {
+          if (role === 'taxRates') {
             const parsed = parseTaxWorkbook(wb, file.name);
             state.taxRates = parsed;
             await idbSet('taxRates', parsed);
@@ -1990,16 +2206,12 @@
     renderAll();
   }
 
-  function reapplyCustomerLookups() {
+  function applyCustomerInfoToInvoices() {
+    const ci = state.customerInfo;
     for (const inv of state.invoices) {
-      if (!inv.customerCode || inv.matchStatus === 'no_list' || inv.matchStatus === 'not_found') {
-        const m = matchCustomer(inv.pdfCustomerName, inv.pdfAddress);
-        inv.customerCode = m.customerCode;
-        inv.customerName = m.customerName;
-        inv.customerAddress = m.customerAddress;
-        inv.matchStatus = m.matchStatus;
-        inv.matchCandidates = m.matchCandidates;
-      }
+      inv.customerCode = ci.code || '';
+      inv.customerName = ci.name || inv.pdfCustomerName || '';
+      inv.customerAddress = ci.address || inv.pdfAddress || '';
     }
   }
 
@@ -2022,26 +2234,6 @@
   // =========================================================================
   function renderFixedStatus() {
     let readyCount = 0;
-
-    // Customers
-    const slotC = document.getElementById('slotCustomers');
-    const badgeC = document.getElementById('badgeCustomers');
-    const metaC = document.getElementById('metaCustomers');
-    const nameC = document.getElementById('nameCustomers');
-    if (state.customers) {
-      readyCount++;
-      slotC.classList.add('loaded');
-      badgeC.className = 'badge badge-success';
-      badgeC.textContent = `${state.customers.count.toLocaleString('vi-VN')} KH`;
-      nameC.textContent = state.customers.name;
-      nameC.title = state.customers.name;
-      metaC.classList.remove('hidden');
-    } else {
-      slotC.classList.remove('loaded');
-      badgeC.className = 'badge badge-muted';
-      badgeC.textContent = 'Chưa có';
-      metaC.classList.add('hidden');
-    }
 
     // Tax rates
     const slotT = document.getElementById('slotTax');
@@ -2084,12 +2276,41 @@
     }
 
     const sumBadge = document.getElementById('fixedSummaryBadge');
-    sumBadge.className = readyCount === 3 ? 'badge badge-success' : 'badge badge-warning';
-    sumBadge.textContent = readyCount === 3 ? '3/3 file cố định sẵn sàng' : `${readyCount}/3 file cố định`;
+    sumBadge.className = readyCount === 2 ? 'badge badge-success' : 'badge badge-warning';
+    sumBadge.textContent = readyCount === 2 ? '2/2 file cố định sẵn sàng' : `${readyCount}/2 file cố định`;
+  }
 
-    const sec = document.getElementById('fixedSection');
-    sec.classList.toggle('hidden', state.fixedCollapsed);
-    document.getElementById('btnToggleFixed').textContent = state.fixedCollapsed ? 'Hiện 3 file cố định' : 'Thu gọn file cố định';
+  function renderCustomerInfoPreview() {
+    const ci = state.customerInfo;
+    const filled = [ci.code, ci.name, ci.address].filter(Boolean).length;
+
+    const badge = document.getElementById('badgeCustInfo');
+    if (filled === 3) {
+      badge.className = 'badge badge-success';
+      badge.textContent = 'Đủ 3/3 thông tin';
+    } else if (filled > 0) {
+      badge.className = 'badge badge-warning';
+      badge.textContent = `Đã nhận ${filled}/3 mục`;
+    } else {
+      badge.className = 'badge badge-muted';
+      badge.textContent = 'Chưa nhập';
+    }
+
+    document.getElementById('btnClearCustInfo').classList.toggle('hidden', !ci.raw.trim());
+
+    const setPreview = (id, val) => {
+      const el = document.getElementById(id);
+      if (val) {
+        el.textContent = val;
+        el.classList.remove('empty');
+      } else {
+        el.textContent = 'Chưa có';
+        el.classList.add('empty');
+      }
+    };
+    setPreview('previewCustCode', ci.code);
+    setPreview('previewCustName', ci.name);
+    setPreview('previewCustAddr', ci.address);
   }
 
   function renderPdfPills() {
@@ -2168,14 +2389,15 @@
         `;
       }).join('');
 
-      // Customer match badge
-      let matchBadge = '';
-      if (inv.matchStatus === 'exact') matchBadge = `<span class="badge badge-success">Khớp Danh sách KH</span>`;
-      else if (inv.matchStatus === 'manual') matchBadge = `<span class="badge badge-info">Đã chọn thủ công</span>`;
-      else if (inv.matchStatus === 'multiple') matchBadge = `<span class="badge badge-warning">Nhiều KH trùng tên (${inv.matchCandidates.length})</span>`;
-      else if (inv.matchStatus === 'fuzzy') matchBadge = `<span class="badge badge-warning">Khớp gần đúng - kiểm tra lại</span>`;
-      else if (inv.matchStatus === 'no_list') matchBadge = `<span class="badge badge-warning">Chưa tải Danh sách KH</span>`;
-      else matchBadge = `<span class="badge badge-danger">Không tìm thấy Mã KH</span>`;
+      // Customer info status badge
+      let custBadge = '';
+      if (inv.customerCode && inv.customerName) {
+        custBadge = `<span class="badge badge-success">Đủ thông tin KH</span>`;
+      } else if (!inv.customerCode) {
+        custBadge = `<span class="badge badge-warning">Chưa có Mã KH / MST</span>`;
+      } else {
+        custBadge = `<span class="badge badge-info">Đã có Mã KH</span>`;
+      }
 
       // Total cross-check badge
       let totalBadge = '';
@@ -2208,13 +2430,10 @@
             <div class="card-title">
               <span>Phiếu: <strong>${htmlEscape(inv.orderNo)}</strong></span>
               <span style="font-size:12px; font-weight:500; color:var(--text-muted);">(${htmlEscape(inv.fileName)})</span>
-              ${matchBadge}
+              ${custBadge}
               ${totalBadge}
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-outline btn-sm" data-open-cust="${inv.id}" ${!state.customers ? 'disabled' : ''}>
-                Chọn KH khác
-              </button>
               <button type="button" class="btn btn-ghost btn-sm" data-remove-inv="${inv.id}">Xóa phiếu</button>
             </div>
           </div>
@@ -2228,8 +2447,8 @@
                 <div class="field-sub" data-inv-sub="orderNo">CT: <strong>BH${htmlEscape(inv.orderNo)}</strong> &bull; PX: <strong>XK${htmlEscape(inv.orderNo)}</strong></div>
               </div>
               <div class="field">
-                <label>Mã khách hàng (Cột O)</label>
-                <input data-inv-field="customerCode" data-inv="${inv.id}" value="${htmlEscape(inv.customerCode)}" placeholder="VD: 1801472574" />
+                <label>Mã khách hàng (*) (Cột O)</label>
+                <input data-inv-field="customerCode" data-inv="${inv.id}" value="${htmlEscape(inv.customerCode)}" placeholder="Nhập MST ở ô Thông tin KH" />
                 <div class="field-sub">PDF: ${htmlEscape(inv.pdfCustomerName || '—')}</div>
               </div>
               <div class="field">
@@ -2315,6 +2534,7 @@
 
   function renderAll() {
     renderFixedStatus();
+    renderCustomerInfoPreview();
     renderPdfPills();
     renderInvoices();
   }
@@ -2350,57 +2570,7 @@
   }
 
   // =========================================================================
-  // 9. CUSTOMER PICKER MODAL
-  // =========================================================================
-  function openCustomerModal(invId) {
-    if (!state.customers) return;
-    state.activeModalInvId = invId;
-    const inv = state.invoices.find(x => x.id === invId);
-    const modal = document.getElementById('custModal');
-    const searchInput = document.getElementById('custSearchInput');
-    modal.classList.add('open');
-    searchInput.value = inv ? (inv.pdfCustomerName || inv.customerName || '') : '';
-    renderCustomerModalList(searchInput.value);
-    setTimeout(() => { searchInput.focus(); searchInput.select(); }, 30);
-  }
-
-  function closeCustomerModal() {
-    document.getElementById('custModal').classList.remove('open');
-    state.activeModalInvId = null;
-  }
-
-  function renderCustomerModalList(query) {
-    const listEl = document.getElementById('custModalList');
-    if (!state.customers) return;
-    const q = removeDiacritics(String(query || '').trim().toLowerCase());
-    const tokens = q.split(/\s+/).filter(Boolean);
-
-    let matches = state.customers.rows;
-    if (tokens.length > 0) {
-      matches = matches.filter(c => tokens.every(t => c.searchBlob.includes(t)));
-    }
-    const sliced = matches.slice(0, 80);
-
-    if (sliced.length === 0) {
-      listEl.innerHTML = `<div style="padding:24px; text-align:center; color:var(--text-muted);">Không tìm thấy khách hàng phù hợp.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = sliced.map((c, idx) => `
-      <div class="cust-item" data-pick-cust="${idx}">
-        <div class="cust-item-top">
-          <span class="cust-code">${htmlEscape(c.code)}</span>
-          <span class="cust-name">${htmlEscape(c.name)}</span>
-        </div>
-        <div class="cust-addr">${htmlEscape(c.address || 'Không có địa chỉ')}</div>
-      </div>
-    `).join('');
-
-    listEl._currentMatches = sliced;
-  }
-
-  // =========================================================================
-  // 10. EVENT LISTENERS (Drag-and-drop, Click, Inline edits, Export)
+  // 9. EVENT LISTENERS (Drag-and-drop, Customer Text Input, Inline edits, Export)
   // =========================================================================
   function wireDropZone(el, inputEl, role) {
     el.addEventListener('click', () => inputEl.click());
@@ -2426,12 +2596,33 @@
     });
   }
 
-  wireDropZone(document.getElementById('slotCustomers'), document.getElementById('inputCustomers'), 'customers');
   wireDropZone(document.getElementById('slotTax'), document.getElementById('inputTax'), 'taxRates');
   wireDropZone(document.getElementById('slotTemplate'), document.getElementById('inputTemplate'), 'template');
   wireDropZone(document.getElementById('pdfDropzone'), document.getElementById('inputPdf'), 'pdf');
 
-  // Global window drag-and-drop so user can drop all 4 files anywhere at once
+  // Customer info text input (live parse & sync to invoices)
+  const custInfoTextarea = document.getElementById('customerInfoInput');
+  custInfoTextarea.addEventListener('input', () => {
+    state.customerInfo = parseCustomerText(custInfoTextarea.value);
+    renderCustomerInfoPreview();
+    if (state.invoices.length > 0) {
+      applyCustomerInfoToInvoices();
+      renderInvoices();
+    }
+  });
+
+  document.getElementById('btnClearCustInfo').addEventListener('click', () => {
+    custInfoTextarea.value = '';
+    state.customerInfo = parseCustomerText('');
+    renderCustomerInfoPreview();
+    if (state.invoices.length > 0) {
+      applyCustomerInfoToInvoices();
+      renderInvoices();
+    }
+    custInfoTextarea.focus();
+  });
+
+  // Global window drag-and-drop so user can drop Excel & PDF files anywhere at once
   let dragDepth = 0;
   window.addEventListener('dragenter', (e) => {
     if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
@@ -2454,18 +2645,12 @@
   });
 
   // Topbar & controls
-  document.getElementById('btnToggleFixed').addEventListener('click', () => {
-    state.fixedCollapsed = !state.fixedCollapsed;
-    renderFixedStatus();
-  });
-
   document.getElementById('btnClearFixed').addEventListener('click', async () => {
-    state.customers = null;
     state.taxRates = null;
     state.template = null;
     await idbClearAll();
     renderAll();
-    showToast('Đã xóa 3 file cố định khỏi bộ nhớ trình duyệt', 'info');
+    showToast('Đã xóa 2 file cố định khỏi bộ nhớ trình duyệt', 'info');
   });
 
   document.getElementById('btnClearPdfs').addEventListener('click', () => {
@@ -2491,12 +2676,6 @@
       const id = rmInv.getAttribute('data-remove-inv');
       state.invoices = state.invoices.filter(x => x.id !== id);
       renderAll();
-      return;
-    }
-
-    const openCust = e.target.closest('[data-open-cust]');
-    if (openCust) {
-      openCustomerModal(openCust.getAttribute('data-open-cust'));
       return;
     }
 
@@ -2607,31 +2786,6 @@
     }
   });
 
-  // Modal events
-  document.getElementById('btnCloseModal').addEventListener('click', closeCustomerModal);
-  document.getElementById('custModal').addEventListener('click', (e) => {
-    if (e.target.id === 'custModal') closeCustomerModal();
-  });
-  document.getElementById('custSearchInput').addEventListener('input', (e) => {
-    renderCustomerModalList(e.target.value);
-  });
-  document.getElementById('custModalList').addEventListener('click', (e) => {
-    const rowEl = e.target.closest('[data-pick-cust]');
-    if (!rowEl) return;
-    const idx = Number(rowEl.getAttribute('data-pick-cust'));
-    const picked = document.getElementById('custModalList')._currentMatches[idx];
-    const inv = state.invoices.find(x => x.id === state.activeModalInvId);
-    if (picked && inv) {
-      inv.customerCode = picked.code;
-      inv.customerName = picked.name;
-      inv.customerAddress = picked.address || inv.pdfAddress;
-      inv.matchStatus = 'manual';
-      closeCustomerModal();
-      renderInvoices();
-      showToast(`Đã chọn khách hàng ${picked.code}`, 'success');
-    }
-  });
-
   // Export button
   document.getElementById('btnExport').addEventListener('click', async () => {
     try {
@@ -2668,16 +2822,47 @@
   });
 
   // =========================================================================
-  // 11. INIT: RESTORE 3 FIXED FILES FROM INDEXEDDB
+  // 11. PASTEL THEME SWITCHER (Persisted in localStorage)
+  // =========================================================================
+  const THEME_STORAGE_KEY = 'amis_pastel_theme_v1';
+  const THEME_LABELS = {
+    mint: 'Bạc Hà (Mint Pastel)',
+    sky: 'Xanh Biển Nhạt (Sky Mist)',
+    aqua: 'Ngọc Lam (Ice Aqua)',
+    lavender: 'Oải Hương Lạnh (Cool Lavender)',
+    slate: 'Sương Khói (Nordic Mist)',
+  };
+
+  function applyTheme(themeId, notify = false) {
+    const valid = Object.prototype.hasOwnProperty.call(THEME_LABELS, themeId) ? themeId : 'mint';
+    document.documentElement.setAttribute('data-theme', valid);
+    document.querySelectorAll('.theme-dot').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-set-theme') === valid);
+    });
+    try { localStorage.setItem(THEME_STORAGE_KEY, valid); } catch (_) {}
+    if (notify) showToast(`Đã đổi giao diện: ${THEME_LABELS[valid]}`, 'info');
+  }
+
+  document.querySelectorAll('.theme-dot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.getAttribute('data-set-theme'), true);
+    });
+  });
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    applyTheme(savedTheme || 'mint', false);
+  } catch (_) {
+    applyTheme('mint', false);
+  }
+
+  // =========================================================================
+  // 11. INIT: RESTORE 2 FIXED FILES FROM INDEXEDDB
   // =========================================================================
   (async function init() {
-    const [c, t, m] = await Promise.all([idbGet('customers'), idbGet('taxRates'), idbGet('template')]);
-    if (c) state.customers = c;
+    const [t, m] = await Promise.all([idbGet('taxRates'), idbGet('template')]);
     if (t) state.taxRates = t;
     if (m) state.template = m;
-    if (c && t && m) {
-      state.fixedCollapsed = true;
-    }
     renderAll();
   })();
 })();
